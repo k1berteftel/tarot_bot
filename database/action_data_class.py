@@ -18,10 +18,10 @@ async def setup_tables(sessions: async_sessionmaker):
                 }))
         if not await session.scalar(select(StaticTable)):
             await session.execute(insert(StaticTable).values())
-        await session.execute(insert(PricesTable).values({
-            'rate_name': 'matrix',
-            'price': 490
-        }))
+        # await session.execute(insert(PricesTable).values({
+        #     'rate_name': 'matrix',
+        #     'price': 490
+        # }))
 
         await session.commit()
 
