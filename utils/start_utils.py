@@ -8,8 +8,11 @@ from utils.horoscope import send_daily_horoscope
 
 
 async def wrapper_daily_horoscope(bot: Bot, db: DataInteraction):
+    static = await db.get_static()
+    mailing = static.mailing
     for user in await db.get_users():
-        await send_daily_horoscope(bot, user.user_id)
+        if mailing:
+            await send_daily_horoscope(bot, user.user_id)
 
 
 async def wrapper_today(session: DataInteraction):
