@@ -5,9 +5,9 @@ import datetime
 import logging
 from aiohttp import ClientSession, ClientTimeout, TCPConnector
 
-from aioplatega import Platega, PaymentDetails, PaymentMethodInt, PlategaAPIError, SubscriptionPaymentDetails, SubscriptionInterval
-from aioplatega.enums.payment_status import PaymentStatus
-from aioplatega.enums.subscription_status import SubscriptionStatus
+from aioplatega import Platega, PaymentDetails, PaymentMethodInt, PlategaAPIError
+# from aioplatega.enums.payment_status import PaymentStatus
+# from aioplatega.enums.subscription_status import SubscriptionStatus
 from aioyookassa import YooKassa
 from aioyookassa.types.payment import (Money, Confirmation, Receipt, Customer,
                                        PaymentItem, PaymentAmount, PaymentSubject, PaymentMode)
