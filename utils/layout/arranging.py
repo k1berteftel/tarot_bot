@@ -56,6 +56,11 @@ def _get_result_prompt(data: dict, rate: str, first: bool = True) -> str:
             prompt_data['user_question'] = data.get('purpose')
         else:
             prompt_data['user_question_original'] = data.get('purpose')
+    elif rate == 'matrix':
+        prompt_data = {
+            'name': data.get('name'),
+            'birth_date': data.get('birthday').strftime("%d-%m-%Y"),
+        }
     else:  # question
         prompt_data = {}
         pass

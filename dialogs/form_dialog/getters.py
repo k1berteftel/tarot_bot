@@ -50,6 +50,8 @@ async def get_birthday(msg: Message, widget: ManagedTextInput, dialog_manager: D
         return
     dialog_manager.dialog_data['birthday'] = birthday
     rate = dialog_manager.dialog_data.get('rate')
+    if rate == 'matrix':
+        await dialog_manager.switch_to(FormSG.fee)
     if rate in ['relation', 'old']:
         await dialog_manager.switch_to(FormSG.get_partner_name)
     if rate == 'finance':

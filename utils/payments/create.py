@@ -5,8 +5,9 @@ import datetime
 import logging
 from aiohttp import ClientSession, ClientTimeout, TCPConnector
 
-from aioplatega import Platega, PaymentDetails, PaymentMethodInt, PlategaAPIError
+from aioplatega import Platega, PaymentDetails, PaymentMethodInt, PlategaAPIError, SubscriptionPaymentDetails, SubscriptionInterval
 from aioplatega.enums.payment_status import PaymentStatus
+from aioplatega.enums.subscription_status import SubscriptionStatus
 from aioyookassa import YooKassa
 from aioyookassa.types.payment import (Money, Confirmation, Receipt, Customer,
                                        PaymentItem, PaymentAmount, PaymentSubject, PaymentMode)
@@ -31,7 +32,10 @@ async def get_client() -> YooKassa:
 
 
 async def get_yookassa_url(amount: float | int, description: str):
-    client = await get_client()
+    timeout = ClientTimeout(60)
+    client = YooKassa(api_key=config.yookassa.secret_key, shop_id=config.yookassa.account_id,
+                      timeout=timeout)  # proxy=proxy
+
     params = CreatePaymentParams(
         amount=Money(value=float(amount), currency=Currency.RUB),
         confirmation=Confirmation(type=ConfirmationType.REDIRECT, return_url="https://t.me/VedmaAstroBot"),
@@ -64,6 +68,9 @@ async def get_yookassa_url(amount: float | int, description: str):
     }
 
 
+# print(asyncio.run(get_yookassa_url(100, 'Расклад таро')))
+
+
 async def check_yookassa_payment(payment_id: str):
     client = await get_client()
     payment = await client.payments.get_payment(payment_id)
@@ -85,6 +92,7 @@ client = Platega(
 )
 
 
+@retry_decorator(3, 3)
 async def get_platega_sbp(amount: float, user_id: int):
     try:
         data = await client.create_transaction(
@@ -153,13 +161,83 @@ async def get_platega_card(amount: float, user_id: int):
             ...
 
 
-# print(asyncio.run(get_platega_sbp(500.0, 8005178596)))
+async def create_platega_subscription(amount: int | float, user_id: int, trial: bool):
+    url = f'https://app.platega.io/transaction/process'
+    headers = {
+        'X-MerchantId': config.platega.merchant_id,
+        'X-Secret': config.platega.secret_key
+    }
+    if trial:
+        interval = 1
+        interval_count = 1
+    else:
+        interval = 3
+        interval_count = 12
+    data = {
+        "paymentMethod": 6,
+        "paymentDetails": {
+            "amount": amount,
+            "currency": "RUB",
+            "interval": interval,
+            "intervalCount": 1
+        },
+        "description": "Premium подписка",
+        "metadata": {
+            "user_email": f"{user_id}@telegram.org"
+        }
+    }
+    async with ClientSession() as session:
+        async with session.post(url, json=data, headers=headers) as response:
+            print(await response.json())
 
 
-@retry_decorator(3, 3)
+async def activate_subscription(transaction_id, user_id: int):
+    url = f'https://app.platega.io/subscription/{transaction_id}/start'
+    headers = {
+        'X-MerchantId': config.platega.merchant_id,
+        'X-Secret': config.platega.secret_key
+    }
+    data = {
+        'email': f'{user_id}@telegram.org'
+    }
+    async with ClientSession() as session:
+        async with session.post(url, json=data, headers=headers) as response:
+            print(await response.json())
+
+
+
+# asyncio.run(activate_subscription('6736f366-ce7d-4838-9be1-1d39afc82641', 12511325))
+
+
+# @retry_decorator(3, 3)
 async def check_platega_transaction(transaction_id):
+    print('here')
+    client = Platega(
+        merchant_id=config.platega.merchant_id,
+        secret=config.platega.secret_key
+    )
     transaction = await client.get_transaction_status(transaction_id)
+    print('transaction')
+    await client.close()
     return transaction.status == 'CONFIRMED'
-#
-#
-# print(asyncio.run(check_platega_transaction('9fd95581-63fb-4ba3-a650-8a72e0914cf6')))
+
+
+# asyncio.run(create_platega_subscription(1, 8005178596, True))
+# print(asyncio.run(check_platega_transaction(result.get('id'))))
+
+
+async def testing():
+    # url = f'https://app.platega.io//transaction/{transaction_id}'
+    # headers = {
+    #     'X-MerchantId': config.platega.merchant_id,
+    #     'X-Secret': config.platega.secret_key
+    # }
+    subs = await client.list_subscriptions()
+    for sub in subs.items:
+        print(sub.__dict__)
+        # await asyncio.sleep(0.75)
+        # await client.cancel_subscription(sub.id)
+
+
+# print(asyncio.run(testing()))
+

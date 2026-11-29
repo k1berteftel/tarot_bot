@@ -30,8 +30,17 @@ async def start_getter(event_from_user: User, dialog_manager: DialogManager, **k
         type=ContentType.PHOTO,
         path='media/img.png'
     )
+    user = await session.get_user(event_from_user.id)
+
+    # if not user.subscription and not user.trial:
+    #     sub_text = '🎁Подписка - 1₽'
+    # elif user.subscription:
+    #     sub_text = '🧿Моя подписка'
+    # else:
+    #     sub_text = '🎁Подписка'
     return {
         'media': media,
+        # 'sub_text': sub_text,
         'admin': admin
     }
 
@@ -66,6 +75,17 @@ async def one_card(clb: CallbackQuery, widget: Button, dialog_manager: DialogMan
     except Exception:
         ...
     await session.set_user_augury(clb.from_user.id, done_time)
+
+
+# async def sub_menu_getter(event_from_user: User, dialog_manager: DialogManager, **kwargs):
+#     session: DataInteraction = dialog_manager.middleware_data.get('session')
+#     user = await session.get_user(event_from_user.id)
+#     if user.subscription:
+#         sub_status = f'До {user.subscription.strftime("%d.%m.%Y")}'
+#         limit = ''
+#     else:
+#         sub_status = 'Отсутствует'
+#     text = f'<b>🧿Подписка</b>\n<blockquote>Статус: <b>{sub_status}</b></blockquote>\n<em></em>'
 
 
 

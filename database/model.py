@@ -29,6 +29,15 @@ class UsersTable(Base):
     op: Mapped[bool] = mapped_column(Boolean, default=False, nullable=True)
 
 
+# class UserSubTable(Base):
+#     __tablename__ = 'user-sub'
+#
+#     user_id: Mapped[int] = ForeignKey('users.user_id', ondelete='CASCADE')
+#     subscription: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=False), default=None, nullable=True)
+#     limit: Mapped[int] = mapped_column(Integer)
+#     trial: Mapped[bool] = mapped_column(Boolean, default=False, server_default=None, nullable=True)
+
+
 class DeeplinksTable(Base):
     __tablename__ = 'deeplinks'
 
@@ -81,6 +90,13 @@ class PricesTable(Base):
     price: Mapped[float] = mapped_column(Float)  # стоимость в рублях
 
 
+# class SubConstTable(Base):
+#     __tablename__ = 'sub-consts'
+#
+#     price: Mapped[int] = mapped_column(Integer, default=400)
+#     limit: Mapped[int] = mapped_column(Integer, default=3)
+
+
 class StaticTable(Base):
     __tablename__ = 'static'
 
@@ -89,6 +105,7 @@ class StaticTable(Base):
     sum: Mapped[int] = mapped_column(Integer, default=0)
     buys: Mapped[int] = mapped_column(Integer, default=0)
 
+    matrix_buys: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     relation_buys: Mapped[int] = mapped_column(Integer, default=0)
     old_buys: Mapped[int] = mapped_column(Integer, default=0)
     future_buys: Mapped[int] = mapped_column(Integer, default=0)
@@ -99,5 +116,4 @@ class StaticTable(Base):
     week: Mapped[int] = mapped_column(Integer, default=0)
     month: Mapped[int] = mapped_column(Integer, default=0)
 
-
-
+    mailing: Mapped[int] = mapped_column(Integer, default=0, server_default="0")

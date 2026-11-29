@@ -20,14 +20,17 @@ admin_dialog = Dialog(
             SwitchTo(Const('👥 Управление админами'), id='admin_menu_switcher', state=adminSG.admin_menu),
             SwitchTo(Const('Управление ОП'), id='op_menu_switcher', state=adminSG.op_menu),
             Button(Const('📋Выгрузка базы пользователей'), id='get_users_txt', on_click=getters.get_users_txt),
+            Button(Format('{switcher_text}'), id='switch_mailing', on_click=getters.switch_malling),
         ),
         Cancel(Const('Назад'), id='close_admin'),
+        getter=getters.start_getter,
         state=adminSG.start
     ),
     Window(
         Format('{text}'),
         Const('Для изменения цены выберите название тарифа, цену которого вы хотели бы изменить'),
         Column(
+            Button(Const('Матрица судьбы'), id='matrix_price_change', on_click=getters.change_price_choose),
             Button(Const('Диагностика отношений'), id='relation_price_change', on_click=getters.change_price_choose),
             Button(Const('Вернется ли бывший'), id='old_price_change', on_click=getters.change_price_choose),
             Button(Const('Будущее на 3 месяца'), id='future_price_change', on_click=getters.change_price_choose),

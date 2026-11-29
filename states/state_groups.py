@@ -6,6 +6,9 @@ from aiogram.fsm.state import State, StatesGroup
 class startSG(StatesGroup):
     start = State()
 
+    sub_menu = State()
+    confirm_sub_off = State()
+
     help = State()
 
 

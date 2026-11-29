@@ -50,9 +50,28 @@ async def get_static(clb: CallbackQuery, widget: Button, dialog_manager: DialogM
             f' - Сумма покупок: {static.sum}\n - Кол-во покупок: {static.buys}\n - За сегодня: {static.today}₽'
             f'\n - За неделю: {static.week}₽\n - За месяц: {static.month}₽\n'
             f' - Покупок "Диагностика отношений": {static.relation_buys}\n - Покупок "Вернется ли бывший":'
-            f' {static.old_buys}\n - Покупок "Будущее на 3 месяца": {static.future_buys}\n'
-            f' - Допродаж: {static.question_buys}')
+            f' {static.old_buys}\n - Покупок "Будущее на 3 месяца": {static.future_buys}\n - Покупок "Матрица судьбы": '
+            f'{static.matrix_buys}\n - Допродаж: {static.question_buys}')
     await clb.message.answer(text=text)
+
+
+async def start_getter(dialog_manager: DialogManager, **kwargs):
+    session: DataInteraction = dialog_manager.middleware_data.get('session')
+    static = await session.get_static()
+    if static.mailing:
+        text = '❌Отключить рассылку'
+    else:
+        text = '✅Включить рассылку'
+    return {
+        'switcher_text': text
+    }
+
+
+async def switch_malling(clb: CallbackQuery, widget: Button, dialog_manager: DialogManager):
+    session: DataInteraction = dialog_manager.middleware_data.get('session')
+    static = await session.get_static()
+    await session.set_static_value(mailing=(0 if static.mailing else 1))
+    await dialog_manager.update()
 
 
 async def get_users_txt(clb: CallbackQuery, widget: Button, dialog_manager: DialogManager):
@@ -337,8 +356,10 @@ async def prices_getter(dialog_manager: DialogManager, **kwargs):
     old = await session.get_rate_price('old')
     future = await session.get_rate_price('future')
     question = await session.get_rate_price('question')
+    matrix = await session.get_rate_price('matrix')
 
-    text = (f'"Диагностика отношений": {relation}₽\n'
+    text = (f'"Матрица судьбы": {matrix}'
+            f'"Диагностика отношений": {relation}₽\n'
             f'"Вернется ли бывший": {old}₽\n'
             f'"Будущее на 3 месяца": {future}₽\n'
             f'"Стоимость допродажи": {question}₽\n')
